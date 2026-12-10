@@ -2,6 +2,7 @@ import "server-only";
 import { sendMail, notifyStudio, letter } from "../email";
 import { dateTime, inr } from "../format";
 import { supabaseAdmin } from "../supabase/server";
+import { env } from "../env";
 
 type Pay = { id: string; kind: string; ref_id: string; amount_inr: number; status: string; razorpay_order_id: string };
 
@@ -32,7 +33,8 @@ export async function finalizePayment(razorpayOrderId: string, razorpayPaymentId
       html: letter(status === "confirmed" ? "Your consultation is confirmed" : "We received your payment", [
         ["Reference", b.ref], ["Session", b.services.name], ["When", dateTime(b.starts_at, tz)],
         ["Format", b.mode === "online" ? "Online (link to follow)" : "In person at the studio"], ["Paid", inr(b.price_inr)], ["Payment ID", razorpayPaymentId],
-      ], status === "confirmed" ? (bs?.cancellation_policy || "") : "The time you chose was taken while your payment was processing. The studio will contact you within one working day to reschedule or refund in full."),
+      ], status === "confirmed" ? (bs?.cancellation_policy || "") : "The time you chose was taken while your payment was processing. The studio will contact you within one working day to reschedule or refund in full.",
+        status === "confirmed" && b.manage_token ? { label: "Reschedule or cancel", url: `${env.siteUrl}/booking/${b.ref}?t=${b.manage_token}` } : undefined),
     });
     await notifyStudio(`New booking ${b.ref}`, letter("New consultation booking", [["Reference", b.ref], ["Client", `${b.customers.name} <${b.customers.email}>`], ["Session", b.services.name], ["When (IST)", dateTime(b.starts_at, "Asia/Kolkata")], ["Status", status]]));
   }

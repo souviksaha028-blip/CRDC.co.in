@@ -28,7 +28,7 @@ export default async function Education() {
           ))}
         </div></section>
       )}
-      <section className="band ivory"><div className="wrap">
+      <section className="band marble"><div className="wrap">
         <div className="sec-head"><h2 className="hang">Programmes</h2><p>Offered to individuals and groups, at the studio, online, or at your school or institution. Dates are published here as they are scheduled.</p></div>
         <div className="grid4">{programmes.map((w) => <div key={w.slug} className="card"><p className="label" style={{ margin: 0 }}>{w.kind}</p><h3>{w.title}</h3><p className="muted small">{w.summary}</p><p className="small">{w.group_size}</p></div>)}</div>
       </div></section>

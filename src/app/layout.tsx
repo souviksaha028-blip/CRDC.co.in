@@ -25,11 +25,11 @@ export const viewport: Viewport = { themeColor: "#0f1530", width: "device-width"
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const plausible = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
-  const { theme } = await getSettings();
+  const { theme, heading_font } = await getSettings();
   // Brand colours chosen in Admin → Settings become CSS variables for the whole site.
   const vars = Object.entries(theme || {}).filter(([k, v]) => /^[a-z]+$/.test(k) && /^#[0-9a-f]{3,8}$/i.test(v)).map(([k, v]) => `--${k}:${v}`).join(";");
   return (
-    <html lang="en" className={`${display.variable} ${callig.variable} ${text.variable}`} style={vars ? (Object.fromEntries(vars.split(";").map((d) => d.split(":"))) as React.CSSProperties) : undefined}>
+    <html lang="en" data-heading={heading_font === "tiro" ? "tiro" : "kutila"} className={`${display.variable} ${callig.variable} ${text.variable}`} style={vars ? (Object.fromEntries(vars.split(";").map((d) => d.split(":"))) as React.CSSProperties) : undefined}>
       <body>
         {children}
         {plausible && <Script defer data-domain={plausible} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}

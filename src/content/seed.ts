@@ -4,6 +4,8 @@
  * after which everything is edited from /admin. Facts come from Souvik Saha's CV and 2026 portfolio.
  */
 
+import { NAV } from "../lib/nav";
+
 export type Img = { url: string; alt: string; caption?: string };
 const w = (slug: string, alt: string, caption?: string): Img => ({ url: `/media/works/${slug}.webp`, alt, caption });
 const st = (slug: string, alt: string, caption?: string): Img => ({ url: `/media/studio/${slug}.webp`, alt, caption });
@@ -17,6 +19,10 @@ export const settings = {
   social: [] as { label: string; url: string }[],
   announcement: "",
   founder_portrait: "",
+  // Heading typeface: "kutila" (CRDC calligraphic) or "tiro" (classical serif). Admin → Settings.
+  heading_font: "kutila",
+  // Main menu. Admin → Settings → Navigation.
+  nav: NAV,
   epigraphs: [
     "Perception operates as agreement, not truth; meaning appears through disappearance.",
     "Nothing is being destroyed — only the illusion of what we thought we knew.",
@@ -315,3 +321,30 @@ export const pageBlocks: { page: string; key: string; title: string; body_html: 
   { page: "founder", key: "statement", sort: 3, title: "Artist statement", body_html: `<p>${founder.statement}</p>` },
   { page: "founder", key: "areas", sort: 4, title: "Areas of work", body_html: `<ul>${founder.areas.map((a) => `<li>${a}</li>`).join("")}</ul>` },
 ];
+
+// ---------------------------------------------------------------- FAQ (Admin → FAQ)
+export const faqList: { topic: string; question: string; answer_html: string }[] = [
+  ...faqs.slice(0, 2).map(([q, a]) => ({ topic: "Consultancy", question: q, answer_html: `<p>${a}</p>` })),
+  { topic: "Consultancy", question: "Can I reschedule or cancel a consultation?", answer_html: "<p>Yes, from the link in your confirmation email. More than 48 hours before your session you can reschedule or cancel for a full refund. Within 48 hours you can move it once to another date.</p>" },
+  { topic: "Consultancy", question: faqs[2][0], answer_html: `<p>${faqs[2][1]}</p>` },
+  { topic: "Artworks", question: faqs[3][0], answer_html: `<p>${faqs[3][1]}</p>` },
+  { topic: "Artworks", question: "How are artworks shipped?", answer_html: "<p>Originals are crated and insured, free within India. International shipping is quoted individually. See the <a href=\"/policies/shipping\">shipping policy</a>.</p>" },
+  { topic: "Commissions and materials", question: faqs[4][0], answer_html: `<p>${faqs[4][1]}</p>` },
+  { topic: "Commissions and materials", question: "Can CRDC develop a pigment or surface for my project?", answer_html: "<p>Yes. Describe it in the <a href=\"/materials\">custom materials</a> form. Established recipes may show an indicative price; anything that needs research is always quoted individually.</p>" },
+  { topic: "Research", question: faqs[5][0], answer_html: `<p>${faqs[5][1]}</p>` },
+  { topic: "Research", question: "Can I submit research or propose a collaboration?", answer_html: "<p>Yes. Use the <a href=\"/collaborate\">collaboration form</a>, or the research submission section on the same page.</p>" },
+  { topic: "Accounts", question: "Do I need an account?", answer_html: "<p>No. You can book, buy and enquire without one. An account keeps your consultations, orders and requests in one place and fills in your details for you.</p>" },
+];
+
+// ---------------------------------------------------------------- Membership (prepared, not yet open)
+export const membershipPlans = [
+  { slug: "student", name: "Student", audience: "student", price_inr_year: null, benefits: ["Reduced workshop fees", "Access to the digital library", "Studio discussion evenings"], active: false },
+  { slug: "research", name: "Research", audience: "research", price_inr_year: null, benefits: ["Full research archive and laboratory notes", "Material encyclopedia data sheets", "Priority for collaborative projects"], active: false },
+  { slug: "professional", name: "Professional", audience: "professional", price_inr_year: null, benefits: ["Priority consultancy booking", "Custom material sampling", "Private studio visits"], active: false },
+];
+
+// ---------------------------------------------------------------- Exhibition archive (from the CV)
+export const projectsSeed = cv.filter((c) => c.section === "exhibition").map((c) => ({
+  slug: c.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + c.year.slice(0, 4),
+  title: c.title, kind: "exhibition", partners: c.place, year: parseInt(c.year.slice(-4), 10) || null, summary: c.year.includes(",") ? `Exhibited ${c.year}.` : "",
+}));

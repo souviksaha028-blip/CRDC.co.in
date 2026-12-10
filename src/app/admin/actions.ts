@@ -1,4 +1,6 @@
 "use server";
+import type { NavItem } from "@/lib/nav";
+import { navToText, textToNav } from "@/lib/navText";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromZonedTime } from "date-fns-tz";
@@ -130,6 +132,12 @@ export async function deleteRow(key: string, id: string): Promise<SaveResult> {
 // ---------------------------------------------------------------- Settings, staff, media
 export async function saveSettings(data: Row): Promise<SaveResult> {
   const staff = await requireStaff("owner");
+  if (data.nav !== undefined) {
+    const checked = textToNav(navToText(data.nav as NavItem[]));
+    if (checked.error) return { ok: false, error: `Navigation: ${checked.error}` };
+    data = { ...data, nav: checked.nav };
+  }
+  if (data.heading_font !== undefined && !["kutila", "tiro"].includes(String(data.heading_font))) data = { ...data, heading_font: "kutila" };
   const db = await supabaseUser();
   const { error } = await db.from("site_settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
   if (error) return { ok: false, error: error.message };
@@ -140,7 +148,7 @@ export async function saveSettings(data: Row): Promise<SaveResult> {
 
 export async function saveBookingSettings(values: Row): Promise<SaveResult> {
   const staff = await requireStaff("manager");
-  const ints = ["min_notice_hours", "horizon_days", "buffer_min", "max_per_day", "slot_step_min", "hold_minutes"];
+  const ints = ["min_notice_hours", "horizon_days", "buffer_min", "max_per_day", "slot_step_min", "hold_minutes", "change_cutoff_hours"];
   const row: Row = { id: 1, timezone: String(values.timezone || TZ), cancellation_policy: values.cancellation_policy || null, in_person_address: values.in_person_address || null };
   for (const k of ints) { const n = parseInt(String(values[k]), 10); if (!Number.isFinite(n) || n < 0) return { ok: false, error: `${k.replace(/_/g, " ")} must be a whole number.` }; row[k] = n; }
   try { new Intl.DateTimeFormat("en", { timeZone: String(row.timezone) }); } catch { return { ok: false, error: "Unknown time zone. Use a name like Asia/Kolkata." }; }

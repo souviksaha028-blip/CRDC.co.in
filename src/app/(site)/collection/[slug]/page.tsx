@@ -37,7 +37,7 @@ export default async function ArtworkPage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
       {a.status !== "sold" && (
-        <section className="band ivory" id="enquire">
+        <section className="band marble" id="enquire">
           <div className="wrap split">
             <div><h2 className="hang">Enquire about this work</h2><p className="muted">Price, framing, shipping to your country and viewing arrangements. You&apos;ll hear back within three working days.</p></div>
             <EnquiryForm kind="artwork" subject={`Artwork: ${a.title}`} fields={[{ name: "artwork", label: "Artwork", type: "hidden", value: a.title }, { name: "delivery_country", label: "Delivery country", type: "text" }]} messageLabel="Your question" />

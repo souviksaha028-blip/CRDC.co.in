@@ -33,6 +33,7 @@ Checks: `npm run typecheck`, `npm test` (booking-slot tests), `npm run build`.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon public key
    - `SUPABASE_SERVICE_ROLE_KEY` = service_role key (**secret**: server only)
 3. SQL Editor → New query → paste all of `supabase/migrations/0001_init.sql` → Run. This creates every table, the security rules, the double-booking guard and the two storage buckets (`media` public, `enquiry-uploads` private).
+3b. Then paste all of `supabase/migrations/0002_fresh_build.sql` → Run. It adds the booking manage links, questions (FAQ), membership interest and the change-cutoff setting. It only adds; safe to run again. **If your site is already live, this is the only database step for the new version: run it, then step 4.**
 4. Load the starting content: SQL Editor → New query → paste all of `supabase/seed.sql` → Run. (Or `npm run seed` from a computer.) Both are safe to run again; they never overwrite what you have edited.
 5. Authentication → URL Configuration: set **Site URL** to your domain and add these Redirect URLs: `https://crdc.co.in/admin/auth/callback`, `https://crdc.co.in/auth/callback`, and the same two with `http://localhost:3000` for testing.
    Authentication → Providers → Email: keep **Confirm email** on, so visitors prove they own the address before their bookings and orders appear in their account.
