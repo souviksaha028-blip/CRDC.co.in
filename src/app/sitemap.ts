@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const u = (p: string) => env.siteUrl + p;
-  const fixed = ["", "/about", "/founder", "/concepts", "/gallery", "/collection", "/commission", "/laboratory", "/laboratory/encyclopedia", "/materials", "/consultancy", "/education", "/collaborate", "/journal", "/contact"].map((p) => ({ url: u(p) }));
+  const fixed = ["", "/about", "/founder", "/concepts", "/gallery", "/collection", "/commission", "/laboratory", "/laboratory/encyclopedia", "/materials", "/consultancy", "/education", "/collaborate", "/journal", "/contact", "/policies/privacy", "/policies/terms", "/policies/refunds", "/policies/shipping"].map((p) => ({ url: u(p) }));
   const [works, cats, posts, research] = await Promise.all([getArtworks(), getCategories(), getPosts(), getResearch()]);
   return [...fixed,
     ...works.map((w) => ({ url: u(`/collection/${w.slug}`) })),

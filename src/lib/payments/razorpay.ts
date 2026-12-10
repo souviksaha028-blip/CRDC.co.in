@@ -10,7 +10,8 @@ export function razorpay() {
 
 /** Create a Razorpay order. Amount is whole rupees; Razorpay wants paise. */
 export async function createRzpOrder(amountInr: number, receipt: string, notes: Record<string, string>) {
-  return razorpay().orders.create({ amount: Math.round(amountInr * 100), currency: "INR", receipt, notes });
+  // payment_capture: money is captured on payment, so it is never auto-refunded as "authorised only".
+  return razorpay().orders.create({ amount: Math.round(amountInr * 100), currency: "INR", receipt, notes, payment_capture: true });
 }
 
 const safeEqual = (a: string, b: string) => {

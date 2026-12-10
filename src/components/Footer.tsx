@@ -21,7 +21,7 @@ export default async function Footer() {
         </div>
         <div className="ftr-base">
           <span>© {new Date().getFullYear()} CRDC. Artworks © Souvik Saha.</span>
-          <span className="row" style={{ gap: 18 }}><Link href="/policies/privacy">Privacy</Link><Link href="/policies/terms">Terms</Link><Link href="/policies/refunds">Refunds and cancellation</Link><Link href="/admin">Admin</Link></span>
+          <span className="row" style={{ gap: 18 }}><Link href="/policies/privacy">Privacy</Link><Link href="/policies/terms">Terms</Link><Link href="/policies/refunds">Refunds and cancellation</Link><Link href="/policies/shipping">Shipping</Link><Link href="/admin">Admin</Link></span>
         </div>
       </div>
     </footer>

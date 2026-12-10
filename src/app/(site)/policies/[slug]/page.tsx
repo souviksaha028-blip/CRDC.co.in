@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { PageHead } from "@/components/ui";
 import { getBookingConfig, getSettings } from "@/lib/data";
 
-const TITLES: Record<string, string> = { privacy: "Privacy policy", terms: "Terms and conditions", refunds: "Refunds, cancellation and returns" };
+const TITLES: Record<string, string> = { privacy: "Privacy policy", terms: "Terms and conditions", refunds: "Refunds, cancellation and returns", shipping: "Shipping and delivery" };
+// Review these with a legal adviser; update UPDATED when the wording changes.
+const UPDATED = "10 December 2026";
 export function generateStaticParams() { return Object.keys(TITLES).map((slug) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { return { title: TITLES[(await params).slug] }; }
 
@@ -13,7 +15,7 @@ export default async function Policy({ params }: { params: Promise<{ slug: strin
   const { settings } = await getBookingConfig();
   return (
     <>
-      <PageHead title={TITLES[slug]} lede="Draft for review. Have these terms checked by a legal adviser before launch." />
+      <PageHead title={TITLES[slug]} lede={`Last updated ${UPDATED}. Questions: ${s.email}.`} />
       <section className="band tight" style={{ paddingTop: 0 }}><div className="wrap prose">
         {slug === "privacy" && <>
           <p>CRDC collects only what it needs to answer you, deliver what you book or buy, and keep proper records. This policy is written with India&apos;s Digital Personal Data Protection Act, 2023 in mind.</p>
@@ -37,6 +39,14 @@ export default async function Policy({ params }: { params: Promise<{ slug: strin
           <h2>Custom materials</h2><p>Custom-made materials cannot be returned unless they are faulty.</p>
           <h2>Workshops</h2><p>Full refund up to 7 days before the start date; after that, your place may be transferred to another person.</p>
           <h2>How refunds are paid</h2><p>Refunds return to the original payment method through Razorpay, usually within 5–7 working days of approval.</p>
+        </>}
+        {slug === "shipping" && <>
+          <h2>Consultations and workshops</h2><p>Consultations and online workshops are delivered as services, not shipped. Your confirmation email arrives within minutes of payment. Online sessions include a meeting link, sent with the confirmation or at least 24 hours before the session. In-person sessions take place at the CRDC studio in {s.location}.</p>
+          <h2>Artworks within India</h2><p>Original artworks are professionally crated and insured in transit, at no extra charge within India. Works are usually dispatched within 7 working days of payment, and delivered within 3 to 10 working days of dispatch depending on the destination. You receive the carrier name and tracking number by email when the work ships, and can follow the order on this website.</p>
+          <h2>International shipping</h2><p>International delivery is quoted individually, because crating, insurance and customs differ by country. Write to us before ordering and we will confirm the cost and timeline. Import duties and taxes in the destination country are paid by the buyer.</p>
+          <h2>Commissions and custom materials</h2><p>Delivery dates for commissioned works and custom materials are set out in each quotation, because every project is different.</p>
+          <h2>Damage in transit</h2><p>Please photograph the crate before opening it. If anything arrives damaged, write to {s.email} within 48 hours of delivery with photographs, and see our refund policy.</p>
+          <h2>Contact</h2><p>CRDC, {s.location}. Email {s.email}{s.phone ? `, phone ${s.phone}` : ""}.</p>
         </>}
       </div></section>
     </>
