@@ -4,6 +4,9 @@ import { hasEmail } from "./env";
 
 type Mail = { to: string; subject: string; html: string; replyTo?: string };
 
+/** Where "Reply" goes. The sending address (EMAIL_FROM) usually has no inbox, so replies go to a real one. */
+const replyTo = () => process.env.EMAIL_REPLY_TO || process.env.STUDIO_NOTIFY_EMAIL || undefined;
+
 /** Sends email when Resend is configured; otherwise logs and reports that nothing was sent. */
 export async function sendMail(m: Mail): Promise<{ sent: boolean; error?: string }> {
   if (!hasEmail()) {
@@ -12,7 +15,7 @@ export async function sendMail(m: Mail): Promise<{ sent: boolean; error?: string
   }
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const r = await resend.emails.send({ from: process.env.EMAIL_FROM!, to: m.to, subject: m.subject, html: m.html, replyTo: m.replyTo });
+    const r = await resend.emails.send({ from: process.env.EMAIL_FROM!, to: m.to, subject: m.subject, html: m.html, replyTo: m.replyTo || replyTo() });
     if (r.error) return { sent: false, error: r.error.message };
     return { sent: true };
   } catch (e) {

@@ -63,6 +63,7 @@ How it is kept honest: the browser never decides a payment succeeded. The server
    - `RESEND_API_KEY` (**secret**)
    - `EMAIL_FROM` e.g. `CRDC <studio@crdc.co.in>`
    - `STUDIO_NOTIFY_EMAIL` where you want to hear about new bookings, orders and enquiries
+   - `EMAIL_REPLY_TO` (optional) where customers' replies go; defaults to `STUDIO_NOTIFY_EMAIL`, because the sending address has no inbox
 
 Without these, nothing is emailed, and the admin says so whenever it would have sent something.
 
