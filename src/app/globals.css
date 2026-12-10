@@ -25,6 +25,7 @@
   --malachite: #457a70;
   --danger: #9b2c1f;
   --display: var(--font-display), "Tiro Bangla", Georgia, serif;
+  --callig: var(--font-callig), var(--font-display), "Tiro Bangla", Georgia, serif;
   --text: var(--font-text), "Instrument Sans", system-ui, sans-serif;
   --wrap: 1280px;
   --gutter: max(5vw, 18px);
@@ -47,6 +48,8 @@ p { margin: 0 0 1em; }
 /* ---------- type: the hanging line ---------- */
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; margin: 0 0 .5em; }
 h1 { font-size: clamp(40px, 6vw, 76px); }
+/* Large headings in the CRDC calligraphic face (best at 24px and above) */
+h1, h2 { font-family: var(--callig); letter-spacing: 0; }
 h2 { font-size: clamp(30px, 3.6vw, 46px); }
 h3 { font-size: 24px; line-height: 1.2; }
 h4 { font-size: 19px; }
@@ -450,3 +453,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--ultra); outline:
 @media (max-width: 860px) { .cfg-split { grid-template-columns: 1fr; } }
 /* Pages may set their own column ratio inline; on narrow screens every split stacks. */
 @media (max-width: 860px) { .split { grid-template-columns: 1fr !important; } }
+
+/* ================================================================ Visitor accounts */
+.stack-form { display: grid; gap: 16px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 8px; font: 500 15px var(--text); color: var(--ink-soft); cursor: pointer; }
+.tabs button.on { color: var(--night); border-bottom-color: var(--night); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--ultra); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; justify-self: start; }
+.acct-link { font-size: 15px; margin-right: 8px; text-decoration: none; white-space: nowrap; }
+.acct-link:hover { text-decoration: underline; }
+.acct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.acct-list { list-style: none; padding: 0; margin: 0; }
+.acct-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.acct-list li span:last-child { color: var(--ink-soft); text-transform: capitalize; white-space: nowrap; }
+.acct-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.h3 { font-family: var(--display); font-size: 24px; margin-bottom: 12px; }

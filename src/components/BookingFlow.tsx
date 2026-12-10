@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useAccount } from "./Account";
 import { payWithRazorpay, uploadFiles } from "./pay";
 
 type Svc = { slug: string; name: string; duration_min: number; modes: string[]; price_inr: number; topics: string[] };
@@ -20,6 +21,8 @@ export default function BookingFlow({ service, policy, address, live }: { servic
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "err" | "ok" | "warn"; text: string } | null>(null);
   const [f, setF] = useState({ name: "", email: "", phone: "", country: "", requirement: "", agree: false });
+  const acct = useAccount();
+  useEffect(() => { if (acct.user) setF((x) => (x.email ? x : { ...x, name: x.name || acct.user!.name, email: acct.user!.email })); }, [acct.user]);
 
   const load = async () => {
     setDays(null); setStart("");

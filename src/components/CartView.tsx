@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAccount } from "./Account";
 import { useCart } from "./Cart";
 import { payWithRazorpay } from "./pay";
 
@@ -11,6 +12,7 @@ const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 export default function CartView({ live }: { live: boolean }) {
   const { items, remove } = useCart();
   const router = useRouter();
+  const acct = useAccount();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const total = items.reduce((s, i) => s + i.price_inr, 0);
@@ -44,8 +46,8 @@ export default function CartView({ live }: { live: boolean }) {
         } catch (e2) { setErr((e2 as Error).message); } finally { setBusy(false); }
       }}>
         <h3 className="full">Delivery details</h3>
-        <label className="field">Full name<input name="name" required autoComplete="name" /></label>
-        <label className="field">Email<input name="email" type="email" required autoComplete="email" /></label>
+        <label className="field">Full name<input key={`n-${acct.user?.email}`} name="name" required autoComplete="name" defaultValue={acct.user?.name} /></label>
+        <label className="field">Email<input key={`e-${acct.user?.email}`} name="email" type="email" required autoComplete="email" defaultValue={acct.user?.email} /></label>
         <label className="field">Phone<input name="phone" type="tel" required autoComplete="tel" /></label>
         <label className="field">Country<input name="country" required defaultValue="India" autoComplete="country-name" /></label>
         <label className="field full">Address<input name="line1" required autoComplete="address-line1" /></label>

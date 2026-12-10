@@ -23,7 +23,11 @@ export async function proxy(req: NextRequest) {
     const to = req.nextUrl.clone(); to.pathname = "/admin/login"; to.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(to);
   }
+  if (!data.user && path === "/account") {
+    const to = req.nextUrl.clone(); to.pathname = "/account/login"; to.search = "";
+    return NextResponse.redirect(to);
+  }
   return res;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/account/:path*", "/account"] };

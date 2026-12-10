@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useAccount } from "./Account";
 import { uploadFiles } from "./pay";
 
 export type Field =
@@ -12,6 +13,7 @@ export type Field =
 export default function EnquiryForm({ kind, subject, fields = [], messageLabel = "Message", uploads = false, submitLabel = "Send" }: {
   kind: string; subject?: string; fields?: Field[]; messageLabel?: string; uploads?: boolean; submitLabel?: string;
 }) {
+  const acct = useAccount();
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [err, setErr] = useState("");
   const [ref, setRef] = useState("");
@@ -43,8 +45,8 @@ export default function EnquiryForm({ kind, subject, fields = [], messageLabel =
         setRef(j.ref); setState("done");
       } catch (e2) { setErr((e2 as Error).message); setState("idle"); }
     }}>
-      <label className="field">Name<input name="name" required autoComplete="name" /></label>
-      <label className="field">Email<input name="email" type="email" required autoComplete="email" /></label>
+      <label className="field">Name<input key={`n-${acct.user?.email}`} name="name" required autoComplete="name" defaultValue={acct.user?.name} /></label>
+      <label className="field">Email<input key={`e-${acct.user?.email}`} name="email" type="email" required autoComplete="email" defaultValue={acct.user?.email} /></label>
       <label className="field">Phone or WhatsApp <small>optional</small><input name="phone" type="tel" autoComplete="tel" /></label>
       <label className="field">Country<input name="country" autoComplete="country-name" /></label>
       {fields.map((f) => {
