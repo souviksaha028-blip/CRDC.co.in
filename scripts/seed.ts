@@ -62,6 +62,9 @@ async function main() {
   await bySlug("concepts", seed.concepts.map((c, i) => ({ ...c, sort: i, status: "published" })));
   await bySlug("posts", seed.posts.map((x) => ({ ...x, status: "published", publish_at: new Date(`${x.publish_at}T09:00:00+05:30`).toISOString() })));
   await bySlug("workshops", seed.workshops.map((w) => ({ ...w, status: "published" })));
+  await ifEmpty("faqs", seed.faqList.map((f, i) => ({ ...f, sort: i })));
+  await bySlug("membership_plans", seed.membershipPlans);
+  await bySlug("projects", seed.projectsSeed);
   console.log("Done. Prices for consultancy services are placeholders: set real ones in Admin → Consultancy services.");
 }
 main();

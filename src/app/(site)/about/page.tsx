@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Html, PageHead, Plate } from "@/components/ui";
+import { Folio, Html, PageHead, Plate } from "@/components/ui";
 import { getBlocks, getHistory, getSettings, items, pairs, plain } from "@/lib/data";
 
 export const revalidate = 300;
@@ -12,34 +12,45 @@ export default async function About() {
     <>
       <PageHead title={b.lede.title} lede={plain(b.lede.body_html)} />
 
-      <section className="band tight">
-        <div className="wrap split">
+      <section className="band flush-top">
+        <div className="wrap">
+          <Folio n={1} label="Origin">
+          <div className="split">
           <div><Plate src="/media/works/strata-of-becoming.webp" alt="Strata of Becoming, mixed media on marble" ratio="10 / 7" /></div>
           <div>
             <h2 className="hang">{b.origin.title}</h2>
             <Html html={b.origin.body_html} />
           </div>
         </div>
+        </Folio>
+        </div>
       </section>
 
       <section className="band on-dark">
-        <div className="wrap grid2">
+        <div className="wrap">
+          <Folio n={2} label="Mission and vision">
+          <div className="grid2">
           <div><h2 className="hang hang-gold">{b.mission.title}</h2><p className="lede">{plain(b.mission.body_html)}</p></div>
           <div><h2 className="hang hang-gold">{b.vision.title}</h2><p className="lede">{plain(b.vision.body_html)}</p></div>
+        </div>
+        </Folio>
         </div>
       </section>
 
       <section className="band">
         <div className="wrap">
+          <Folio n={3} label="Philosophy">
           <div className="sec-head"><h2 className="hang">{b.philosophy.title}</h2><p className="epigraph" style={{ margin: 0 }}>“{epigraphs[0]}”</p></div>
           <div className="grid3">
             {pairs(b.philosophy.body_html).map(([t, d]) => <div key={t} className="card"><h3>{t}</h3><p className="muted">{d}</p></div>)}
           </div>
+        </Folio>
         </div>
       </section>
 
-      <section className="band ivory" id="history">
+      <section className="band marble" id="history">
         <div className="wrap">
+          <Folio n={4} label="History">
           <div className="sec-head"><h2 className="hang">Institutional history</h2><p>A record that grows: milestones, memories and developments are added as CRDC continues.</p></div>
           <div className="timeline">
             {history.map((h, i) => (
@@ -50,16 +61,21 @@ export default async function About() {
               </article>
             ))}
           </div>
+        </Folio>
         </div>
       </section>
 
       <section className="band">
-        <div className="wrap split">
+        <div className="wrap">
+          <Folio n={5} label="Objectives">
+          <div className="split">
           <h2 className="hang">{b.objectives.title}</h2>
           <div>
             <ul className="prose" style={{ paddingLeft: 20 }}>{items(b.objectives.body_html).map((o) => <li key={o}>{o}</li>)}</ul>
             <div className="row" style={{ marginTop: 24 }}><Link className="btn" href="/founder">Meet the founder</Link><Link className="btn line" href="/collaborate">Work with CRDC</Link></div>
           </div>
+        </div>
+        </Folio>
         </div>
       </section>
     </>

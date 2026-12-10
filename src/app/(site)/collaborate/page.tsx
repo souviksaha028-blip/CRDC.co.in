@@ -17,7 +17,7 @@ export default function Collaborate() {
           </div>
         </div>
       </section>
-      <section className="band ivory"><div className="wrap">
+      <section className="band marble"><div className="wrap">
         <div className="sec-head"><h2 className="hang">Collaboration enquiry</h2><p>Tell us who you are and what you have in mind. We reply to every proposal.</p></div>
         <EnquiryForm kind="collaboration" uploads submitLabel="Send proposal" messageLabel="Your proposal" fields={[
           { name: "organisation", label: "Organisation or affiliation", type: "text" },

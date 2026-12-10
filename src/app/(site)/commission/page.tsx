@@ -29,7 +29,7 @@ export default function Commission() {
           </div>
         </div>
       </section>
-      <section className="band ivory">
+      <section className="band marble">
         <div className="wrap">
           <div className="sec-head"><h2 className="hang">Project enquiry</h2><p>Every commission is assessed personally and quoted individually. You pay nothing until you accept a quotation.</p></div>
           <EnquiryForm kind="commission" uploads submitLabel="Send project enquiry" messageLabel="Project description" fields={[

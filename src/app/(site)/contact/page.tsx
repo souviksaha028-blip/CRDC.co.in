@@ -1,12 +1,12 @@
+import Link from "next/link";
 import EnquiryForm from "@/components/EnquiryForm";
-import { PageHead } from "@/components/ui";
-import { faqs } from "@/content/seed";
-import { getSettings } from "@/lib/data";
+import { Folio, Html, PageHead } from "@/components/ui";
+import { getFaqs, getSettings } from "@/lib/data";
 
 export const metadata = { title: "Contact", description: "Contact CRDC for consultations, artworks, commissions, materials, collaborations and press." };
 
 export default async function Contact() {
-  const s = await getSettings();
+  const [s, faqs] = await Promise.all([getSettings(), getFaqs()]);
   return (
     <>
       <PageHead title="Contact" lede="Write to the studio for anything not covered by the booking and enquiry pages. Studio visits are by appointment." />
@@ -20,9 +20,12 @@ export default async function Contact() {
           <EnquiryForm kind="contact" submitLabel="Send message" fields={[{ name: "topic", label: "About", type: "select", options: ["General", "Artwork", "Consultation", "Commission", "Materials", "Press", "Teaching or talks"] }]} />
         </div>
       </section>
-      <section className="band ivory"><div className="wrap">
-        <h2 className="hang">Questions</h2>
-        <div className="grid2" style={{ marginTop: 24 }}>{faqs.map(([q, a]) => <div key={q} className="card"><h3>{q}</h3><p className="muted">{a}</p></div>)}</div>
+      <section className="band marble"><div className="wrap">
+        <Folio n={1} label="Before you write">
+          <h2 className="hang">Common questions</h2>
+          <div className="faq">{faqs.slice(0, 6).map((f) => <details key={f.question}><summary>{f.question}</summary><Html html={f.answer_html} /></details>)}</div>
+          <p style={{ marginTop: 18 }}><Link className="link-arrow" href="/faq">All questions</Link></p>
+        </Folio>
       </div></section>
     </>
   );

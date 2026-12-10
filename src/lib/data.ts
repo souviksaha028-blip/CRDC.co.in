@@ -197,3 +197,41 @@ export const plain = (html?: string) => (html || "").replace(/<[^>]+>/g, " ").re
 export const pairs = (html?: string) => [...(html || "").matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [plain(m[1]), plain(m[2])] as [string, string]);
 /** List items from editor HTML. */
 export const items = (html?: string) => [...(html || "").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => plain(m[1]));
+
+// ---------------------------------------------------------------- Fresh build additions
+export type Faq = { topic: string; question: string; answer_html: string };
+export const getFaqs = cache(async (): Promise<Faq[]> => {
+  if (hasDb()) {
+    const { data, error } = await supabasePublic().from("faqs").select("topic,question,answer_html").eq("published", true).order("sort");
+    if (!error && data?.length) return data as Faq[];
+  }
+  return seed.faqList;
+});
+
+export type Project = { slug: string; title: string; kind: string | null; partners: string | null; year: number | null; summary: string | null; body_html?: string | null; image_url?: string | null };
+export const getProjects = cache(async (): Promise<Project[]> => {
+  if (hasDb()) {
+    const { data } = await supabasePublic().from("projects").select("*").eq("published", true).order("year", { ascending: false });
+    if (data?.length) return data as Project[];
+  }
+  return [...seed.projectsSeed].sort((a, b) => (b.year || 0) - (a.year || 0));
+});
+
+export type Publication = { id?: string; title: string; kind: string | null; year: number | null; summary: string | null; file_url: string | null };
+export const getPublications = cache(async (): Promise<Publication[]> => {
+  if (hasDb()) {
+    const { data } = await supabasePublic().from("publications").select("id,title,kind,year,summary,file_url").eq("published", true).order("year", { ascending: false });
+    return (data || []) as Publication[];
+  }
+  return [];
+});
+
+export type Plan = { slug: string; name: string; audience: string | null; price_inr_year: number | null; benefits: string[]; active: boolean };
+export const getPlans = cache(async (): Promise<Plan[]> => {
+  if (hasDb()) {
+    // Plans are readable by the public only once active; before that, show the prepared outline.
+    const { data } = await supabasePublic().from("membership_plans").select("*");
+    if (data?.length) return data as Plan[];
+  }
+  return seed.membershipPlans as Plan[];
+});
