@@ -1,0 +1,93 @@
+# CRDC website: setup guide
+
+The site runs in **preview mode** until you connect the services below. In preview mode every page shows the starting content, and every form, booking and payment honestly says it is not connected yet. Nothing pretends to work.
+
+You need four accounts. All have free tiers that are enough to start.
+
+| Service | What it does | Needed for |
+|---|---|---|
+| Supabase | Database, sign-in, file storage | Admin, bookings, orders, enquiries |
+| Razorpay | Payments (UPI, cards, net banking, international cards) | Taking money |
+| Resend | Sends email | Confirmations, receipts, quotation links |
+| Vercel | Hosting | Putting the site online |
+
+Secret keys go **only** in environment variables (`.env.local` on your computer, the Vercel dashboard in production). Never paste them into code, chat or email. Keys starting `NEXT_PUBLIC_` are safe to be public; every other key is secret.
+
+---
+
+## 1. Run it on your computer
+
+```bash
+npm install
+cp .env.example .env.local     # then fill in values as you go
+npm run dev                    # http://localhost:3000
+```
+
+Checks: `npm run typecheck`, `npm test` (booking-slot tests), `npm run build`.
+
+## 2. Supabase (database, sign-in, storage)
+
+1. Create a project at supabase.com. Choose the **Mumbai (ap-south-1)** region.
+2. Project Settings → API. Copy into `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon public key
+   - `SUPABASE_SERVICE_ROLE_KEY` = service_role key (**secret**: server only)
+3. SQL Editor → New query → paste all of `supabase/migrations/0001_init.sql` → Run. This creates every table, the security rules, the double-booking guard and the two storage buckets (`media` public, `enquiry-uploads` private).
+4. Load the starting content: `npm run seed`. It is safe to run again; it never overwrites what you have edited.
+5. Authentication → URL Configuration: set **Site URL** to your domain and add `https://YOUR-DOMAIN/admin/auth/callback` (and `http://localhost:3000/admin/auth/callback`) to Redirect URLs.
+6. Make yourself the owner:
+   - Authentication → Users → Add user → your email and a strong password.
+   - SQL Editor: `update profiles set role = 'owner' where id = (select id from auth.users where email = 'YOUR EMAIL');`
+7. Sign in at `/admin/login`. From now on, invite staff from **Admin → Staff and roles**.
+
+## 3. Razorpay (payments)
+
+1. Create an account at razorpay.com and complete KYC (needed for live payments; test mode works immediately).
+2. Settings → API Keys → Generate. Put in `.env.local`:
+   - `NEXT_PUBLIC_RAZORPAY_KEY_ID` (starts `rzp_test_` or `rzp_live_`)
+   - `RAZORPAY_KEY_SECRET` (**secret**)
+3. Settings → Webhooks → Add:
+   - URL: `https://YOUR-DOMAIN/api/webhooks/razorpay`
+   - Secret: make up a long random string; put the same in `RAZORPAY_WEBHOOK_SECRET`
+   - Events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`
+4. For international cards, ask Razorpay to enable international payments on your account.
+5. Test with Razorpay's test cards and UPI ID `success@razorpay` before switching to live keys.
+
+How it is kept honest: the browser never decides a payment succeeded. The server checks Razorpay's signature (and the webhook confirms again) before a booking is confirmed or an order marked paid. Card details go straight to Razorpay; CRDC never sees or stores them. Refunds are issued from the Razorpay dashboard; the payment record updates through the webhook.
+
+## 4. Resend (email)
+
+1. Create an account at resend.com → Domains → add your domain and add the DNS records it shows.
+2. API Keys → create one. Put in `.env.local`:
+   - `RESEND_API_KEY` (**secret**)
+   - `EMAIL_FROM` e.g. `CRDC <studio@your-domain.in>`
+   - `STUDIO_NOTIFY_EMAIL` where you want to hear about new bookings, orders and enquiries
+
+Without these, nothing is emailed, and the admin says so whenever it would have sent something.
+
+## 5. Put it online (Vercel)
+
+1. Push this folder to a private GitHub repository.
+2. vercel.com → New Project → import it.
+3. Add every variable from `.env.local` in Project → Settings → Environment Variables, and set `NEXT_PUBLIC_SITE_URL` to `https://your-domain`.
+4. Add your domain under Project → Domains.
+5. Update the Supabase redirect URL and the Razorpay webhook URL to the live domain.
+
+Optional: `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` turns on Plausible, privacy-friendly analytics without cookie banners.
+
+## 6. Backups
+
+- **Database**: Supabase backs up daily on paid plans (Pro adds point-in-time recovery). On the free plan, take your own: Database → Backups, or run monthly
+  `pg_dump "$DATABASE_URL" -Fc -f crdc-$(date +%F).dump` (connection string under Project Settings → Database) and keep copies off-site.
+- **Images and files**: download the `media` and `enquiry-uploads` buckets periodically (Supabase CLI: `supabase storage cp -r ss:///media ./backup/media`).
+- **Code**: GitHub keeps every version.
+- **Payments**: Razorpay is the record of money received; export settlement reports monthly for your accountant.
+
+## 7. Before launch checklist
+
+- [ ] Real consultancy prices set (the starting prices are placeholders)
+- [ ] Artwork prices and price display chosen (all start as "Price on request")
+- [ ] Weekly hours and holidays checked in Admin
+- [ ] Privacy, Terms and Refund policies reviewed by a legal adviser (they are drafts)
+- [ ] A test booking, a test artwork order and a test quotation paid end-to-end in Razorpay test mode
+- [ ] Switch to live Razorpay keys
