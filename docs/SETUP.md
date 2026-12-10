@@ -34,7 +34,7 @@ Checks: `npm run typecheck`, `npm test` (booking-slot tests), `npm run build`.
    - `SUPABASE_SERVICE_ROLE_KEY` = service_role key (**secret**: server only)
 3. SQL Editor → New query → paste all of `supabase/migrations/0001_init.sql` → Run. This creates every table, the security rules, the double-booking guard and the two storage buckets (`media` public, `enquiry-uploads` private).
 4. Load the starting content: `npm run seed`. It is safe to run again; it never overwrites what you have edited.
-5. Authentication → URL Configuration: set **Site URL** to your domain and add `https://YOUR-DOMAIN/admin/auth/callback` (and `http://localhost:3000/admin/auth/callback`) to Redirect URLs.
+5. Authentication → URL Configuration: set **Site URL** to your domain and add `https://crdc.co.in/admin/auth/callback` (and `http://localhost:3000/admin/auth/callback`) to Redirect URLs.
 6. Make yourself the owner:
    - Authentication → Users → Add user → your email and a strong password.
    - SQL Editor: `update profiles set role = 'owner' where id = (select id from auth.users where email = 'YOUR EMAIL');`
@@ -47,7 +47,7 @@ Checks: `npm run typecheck`, `npm test` (booking-slot tests), `npm run build`.
    - `NEXT_PUBLIC_RAZORPAY_KEY_ID` (starts `rzp_test_` or `rzp_live_`)
    - `RAZORPAY_KEY_SECRET` (**secret**)
 3. Settings → Webhooks → Add:
-   - URL: `https://YOUR-DOMAIN/api/webhooks/razorpay`
+   - URL: `https://crdc.co.in/api/webhooks/razorpay`
    - Secret: make up a long random string; put the same in `RAZORPAY_WEBHOOK_SECRET`
    - Events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`
 4. For international cards, ask Razorpay to enable international payments on your account.
@@ -60,7 +60,7 @@ How it is kept honest: the browser never decides a payment succeeded. The server
 1. Create an account at resend.com → Domains → add your domain and add the DNS records it shows.
 2. API Keys → create one. Put in `.env.local`:
    - `RESEND_API_KEY` (**secret**)
-   - `EMAIL_FROM` e.g. `CRDC <studio@your-domain.in>`
+   - `EMAIL_FROM` e.g. `CRDC <studio@crdc.co.in>`
    - `STUDIO_NOTIFY_EMAIL` where you want to hear about new bookings, orders and enquiries
 
 Without these, nothing is emailed, and the admin says so whenever it would have sent something.
@@ -69,8 +69,13 @@ Without these, nothing is emailed, and the admin says so whenever it would have 
 
 1. Push this folder to a private GitHub repository.
 2. vercel.com → New Project → import it.
-3. Add every variable from `.env.local` in Project → Settings → Environment Variables, and set `NEXT_PUBLIC_SITE_URL` to `https://your-domain`.
-4. Add your domain under Project → Domains.
+3. Add every variable from `.env.local` in Project → Settings → Environment Variables, and set `NEXT_PUBLIC_SITE_URL` to `https://crdc.co.in`.
+4. Add `crdc.co.in` and `www.crdc.co.in` under Project → Domains. Vercel shows the DNS records to add.
+   In GoDaddy: My Products → crdc.co.in → DNS → Manage DNS, then:
+   - Edit the **A** record for `@` to point to the IP Vercel shows (usually `76.76.21.21`). Delete any other A record for `@` (GoDaddy's "Parked" one).
+   - Edit the **CNAME** record for `www` to point to the value Vercel shows (usually `cname.vercel-dns.com`).
+   - Leave the MX records alone if you use email on this domain.
+   DNS changes usually take minutes, sometimes a few hours. Vercel adds HTTPS automatically.
 5. Update the Supabase redirect URL and the Razorpay webhook URL to the live domain.
 
 Optional: `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` turns on Plausible, privacy-friendly analytics without cookie banners.
